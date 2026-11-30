@@ -23,6 +23,8 @@ export type Subject = {
   status: Status;
   requiredToEnroll: Requirement[];
   requiredToApprove: Requirement[];
+  // "10 asignaturas (R)": cantidad mínima de materias regularizadas o aprobadas
+  minRegularized?: number;
 };
 
 export const plansByYear: Record<number, number> = {
@@ -166,8 +168,8 @@ export const subjectsByYear: Record<number, Subject[]> = {
     horas_TTE: 175,
     credits: 7,
     status: "normal",
-    requiredToEnroll: [{subjectId: 1, requiredStatus: 'regular'}],
-    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 2, requiredStatus: 'approved'},{subjectId: 3, requiredStatus: 'approved'}],
+    requiredToEnroll: [{subjectId: 1, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}]
   },
   {
     id: 9,
@@ -184,7 +186,7 @@ export const subjectsByYear: Record<number, Subject[]> = {
     credits: 7,
     status: "normal",
     requiredToEnroll: [{subjectId: 4, requiredStatus: 'approved'}],
-    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 2, requiredStatus: 'approved'},{subjectId: 3, requiredStatus: 'approved'},{subjectId: 4, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 4, requiredStatus: 'approved'}]
   },
   {
     id: 10,
@@ -201,7 +203,7 @@ export const subjectsByYear: Record<number, Subject[]> = {
     credits: 5,
     status: "normal",
     requiredToEnroll: [{subjectId: 3, requiredStatus: 'approved'}],
-    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 2, requiredStatus: 'approved'},{subjectId: 3, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 3, requiredStatus: 'approved'}]
   },
   {
     id: 11,
@@ -217,8 +219,8 @@ export const subjectsByYear: Record<number, Subject[]> = {
     horas_TTE: 250,
     credits: 10,
     status: "normal",
-    requiredToEnroll: [{subjectId: 1, requiredStatus: 'regular'}, {subjectId: 7, requiredStatus: 'approved'}],
-    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 2, requiredStatus: 'approved'},{subjectId: 3, requiredStatus: 'approved'}, {subjectId: 7, requiredStatus: 'approved'}],
+    requiredToEnroll: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 7, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 7, requiredStatus: 'approved'}]
   },
   {
     id: 12,
@@ -259,7 +261,7 @@ export const subjectsByYear: Record<number, Subject[]> = {
     year: 2,
     semester: 4,
     name: "MATERIALIZACIÓN, ESTANDARIZACIÓN Y DETALLE",
-    oldName: "TECONOLOGÍA I",
+    oldName: "TECNOLOGÍA I",
     regimen: "SEMESTRAL",
     modalidad: "PRESENCIAL",
     horas_lectivas: 5,
@@ -319,7 +321,7 @@ export const subjectsByYear: Record<number, Subject[]> = {
     horas_TTE: 200,
     credits: 8,
     status: "normal",
-    requiredToEnroll: [{subjectId: 8, requiredStatus: 'regular'}, {subjectId: 9, requiredStatus: 'approved'}],
+    requiredToEnroll: [{subjectId: 8, requiredStatus: 'approved'}, {subjectId: 9, requiredStatus: 'approved'}],
     requiredToApprove: [{subjectId: 8, requiredStatus: 'approved'}, {subjectId: 9, requiredStatus: 'approved'}]
   },
   {
@@ -370,8 +372,8 @@ export const subjectsByYear: Record<number, Subject[]> = {
     horas_TTE: 175,
     credits: 7,
     status: "normal",
-    requiredToEnroll: [{subjectId: 11, requiredStatus: 'approved'}],
-    requiredToApprove: [{subjectId: 11, requiredStatus: 'approved'}]
+    requiredToEnroll: [{subjectId: 15, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 15, requiredStatus: 'approved'}]
   },
     {
     id: 21,
@@ -393,6 +395,7 @@ export const subjectsByYear: Record<number, Subject[]> = {
     {
     id: 22,
     year: 3,
+    semester: 6,
     name: "DISEÑO Y DESARROLLO DE PRODUCTO SISTÉMICO",
     oldName: "DISEÑO INDUSTRIAL II",
     regimen: "SEMESTRAL",
@@ -403,8 +406,8 @@ export const subjectsByYear: Record<number, Subject[]> = {
     horas_TTE: 250,
     credits: 10,
     status: "normal",
-    requiredToEnroll: [{subjectId: 19, requiredStatus: 'approved'} ],
-    requiredToApprove: [{subjectId: 12, requiredStatus: 'regular'}, {subjectId: 13, requiredStatus: 'regular'}, {subjectId: 14, requiredStatus: 'regular'}, {subjectId: 15, requiredStatus: 'regular'}, {subjectId: 19, requiredStatus: 'approved'} ],
+    requiredToEnroll: [{subjectId: 19, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 19, requiredStatus: 'approved'}]
   },
   {
     id: 23,
@@ -420,39 +423,9 @@ export const subjectsByYear: Record<number, Subject[]> = {
     credits: 4,
     status: "normal",
     requiredToEnroll: [],
-    requiredToApprove: []
+    requiredToApprove: [],
+    minRegularized: 10
   },],
-  // {
-  //   id: 27,
-  //   year: 3,
-  //   name: "PRÁCTICA PROFESIONAL",
-  //   oldName: "DISEÑO INDUSTRIAL IV",
-  //   regimen: "SEMESTRAL",
-  //   modalidad: "PRESENCIAL",
-  //   horas_lectivas: 8,
-  //   horas_IP: 120,
-  //   horas_TAE: 55,
-  //   horas_TTE: 175,
-  //   credits: 7,
-  //   status: "normal",
-  //   requiredToEnroll: [{subjectId: 19, requiredStatus: 'approved'}],
-  //   requiredToApprove: []
-  // },
-  // {
-  //   id: 28,
-  //   year: 3,
-  //   name: "IDIOMA",
-  //   regimen: "SEMESTRAL",
-  //   modalidad: "PRESENCIAL",
-  //   horas_lectivas: 8,
-  //   horas_IP: 120,
-  //   horas_TAE: 55,
-  //   horas_TTE: 175,
-  //   credits: 7,
-  //   status: "normal",
-  //   requiredToEnroll: [{subjectId: 19, requiredStatus: 'approved'}],
-  //   requiredToApprove: []
-  // }],
   4: [{
     id: 24,
     year: 4,
@@ -467,15 +440,15 @@ export const subjectsByYear: Record<number, Subject[]> = {
     horas_TTE: 200,
     credits: 8,
     status: "normal",
-    requiredToEnroll: [{subjectId: 15, requiredStatus: 'approved'}],
-    requiredToApprove: [{subjectId: 15, requiredStatus: 'approved'}]
+    requiredToEnroll: [{subjectId: 19, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 19, requiredStatus: 'approved'}]
   },
   {
     id: 25,
     year: 4,
     semester: 7,
     name: "GESTIÓN TECNOLÓGICA ESTRATÉGICA",
-    oldName: "TECONOLOGÍA III",
+    oldName: "TECNOLOGÍA III",
     regimen: "SEMESTRAL",
     modalidad: "PRESENCIAL",
     horas_lectivas: 5,
@@ -490,6 +463,7 @@ export const subjectsByYear: Record<number, Subject[]> = {
   {
     id: 26,
     year: 4,
+    semester: 7,
     name: "ELECTIVA II",
     regimen: "SEMESTRAL",
     modalidad: "PRESENCIAL",
@@ -500,11 +474,48 @@ export const subjectsByYear: Record<number, Subject[]> = {
     credits: 4,
     status: "normal",
     requiredToEnroll: [],
-    requiredToApprove: []
+    requiredToApprove: [],
+    minRegularized: 10
+  },
+  {
+    id: 27,
+    year: 4,
+    semester: 5,
+    name: "PRÁCTICA PROFESIONAL",
+    oldName: "DISEÑO INDUSTRIAL IV",
+    regimen: "SEMESTRAL",
+    modalidad: "PRESENCIAL",
+    horas_lectivas: 8,
+    horas_IP: 120,
+    horas_TAE: 55,
+    horas_TTE: 175,
+    credits: 7,
+    status: "normal",
+    requiredToEnroll: [{subjectId: 19, requiredStatus: 'approved'}],
+    requiredToApprove: [{subjectId: 19, requiredStatus: 'approved'}],
+    minRegularized: 10
+  },
+  {
+    id: 28,
+    year: 4,
+    semester: 5,
+    name: "IDIOMA",
+    regimen: "SEMESTRAL",
+    modalidad: "PRESENCIAL",
+    horas_lectivas: 3,
+    horas_IP: 45,
+    horas_TAE: 55,
+    horas_TTE: 100,
+    credits: 4,
+    status: "normal",
+    requiredToEnroll: [],
+    requiredToApprove: [],
+    minRegularized: 10
   },
   {
     id: 29,
     year: 4,
+    semester: 7,
     name: "PROYECTO INTEGRADOR DE DISEÑO INDUSTRIAL",
     oldName: "DISEÑO INDUSTRIAL III",
     regimen: "ANUAL",
@@ -516,10 +527,18 @@ export const subjectsByYear: Record<number, Subject[]> = {
     credits: 32,
     status: "normal",
     requiredToEnroll: [{subjectId: 22, requiredStatus: 'approved'}, {subjectId: 21, requiredStatus: 'regular'}],
-    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 2, requiredStatus: 'approved'},{subjectId: 3, requiredStatus: 'approved'},{subjectId: 4, requiredStatus: 'approved'},{subjectId: 5, requiredStatus: 'approved'}, {subjectId: 6, requiredStatus: 'approved'},{subjectId: 7, requiredStatus: 'approved'},{subjectId: 8, requiredStatus: 'approved'},{subjectId: 9, requiredStatus: 'approved'},{subjectId: 10, requiredStatus: 'approved'}, {subjectId: 11, requiredStatus: 'approved'},{subjectId: 12, requiredStatus: 'approved'},{subjectId: 13, requiredStatus: 'approved'},{subjectId: 14, requiredStatus: 'approved'},{subjectId: 15, requiredStatus: 'approved'},{subjectId: 16, requiredStatus: 'approved'},{subjectId: 17, requiredStatus: 'approved'},{subjectId: 18, requiredStatus: 'approved'},{subjectId: 19, requiredStatus: 'approved'},{subjectId: 20, requiredStatus: 'approved'},{subjectId: 21, requiredStatus: 'approved'},{subjectId: 22, requiredStatus: 'approved'}, {subjectId: 24, requiredStatus: 'approved'}, {subjectId: 25, requiredStatus: 'approved'}]
+    requiredToApprove: [{subjectId: 1, requiredStatus: 'approved'}, {subjectId: 2, requiredStatus: 'approved'}, {subjectId: 3, requiredStatus: 'approved'}, {subjectId: 4, requiredStatus: 'approved'}, {subjectId: 5, requiredStatus: 'approved'}, {subjectId: 6, requiredStatus: 'approved'}, {subjectId: 7, requiredStatus: 'approved'}, {subjectId: 8, requiredStatus: 'approved'}, {subjectId: 9, requiredStatus: 'approved'}, {subjectId: 10, requiredStatus: 'approved'}, {subjectId: 11, requiredStatus: 'approved'}, {subjectId: 12, requiredStatus: 'approved'}, {subjectId: 13, requiredStatus: 'approved'}, {subjectId: 14, requiredStatus: 'approved'}, {subjectId: 15, requiredStatus: 'approved'}, {subjectId: 16, requiredStatus: 'approved'}, {subjectId: 17, requiredStatus: 'approved'}, {subjectId: 18, requiredStatus: 'approved'}, {subjectId: 19, requiredStatus: 'approved'}, {subjectId: 20, requiredStatus: 'approved'}, {subjectId: 21, requiredStatus: 'approved'}, {subjectId: 22, requiredStatus: 'approved'}, {subjectId: 23, requiredStatus: 'approved'}, {subjectId: 24, requiredStatus: 'approved'}, {subjectId: 25, requiredStatus: 'approved'}, {subjectId: 26, requiredStatus: 'approved'}, {subjectId: 28, requiredStatus: 'approved'}]
   }],
 };
-  
-  
-  
-  
+
+// Toma las definiciones actuales del plan y les aplica los estados guardados
+// (así los cambios de correlatividades no quedan pisados por el localStorage).
+export function withSavedStatuses(saved?: Record<number, Subject[]>): Record<number, Subject[]> {
+  const statusById = new Map<number, Status>();
+  Object.values(saved ?? {}).flat().forEach((s) => statusById.set(s.id, s.status));
+  const fresh: Record<number, Subject[]> = structuredClone(subjectsByYear);
+  Object.values(fresh).flat().forEach((s) => {
+    s.status = statusById.get(s.id) ?? 'normal';
+  });
+  return fresh;
+}

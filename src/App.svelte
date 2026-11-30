@@ -1,17 +1,18 @@
 <script lang="ts">
 	import './app.css';
 	import { localStore } from './lib/localStore.svelte';
-	import { subjectsByYear, plansByYear, type Requirement, type Subject } from './lib/subjects';
+	import { subjectsByYear, plansByYear, withSavedStatuses, type Requirement, type Subject } from './lib/subjects';
 	import * as htmlToImage from 'html-to-image';
 	import { tick } from 'svelte';
 
 	const subjects = localStore('subjects', subjectsByYear);
+	subjects.value = withSavedStatuses(subjects.value);
 	const plans = localStore('plans', plansByYear);
 
 	let modalVisible = $state(false);
 
 	const reset = () => {
-		subjects.value = subjectsByYear;
+		subjects.value = withSavedStatuses();
 		plans.value = { 1: 2025, 2: 2025, 3: 2025, 4: 2025 };
 	};
 
@@ -42,123 +43,14 @@
 		return target.status === 'approved';
 	}
 
-	type LevelCheck = {
-		ok: boolean;
-		reason?: string;
-	};
+	function countRegularized(subject: Subject, allSubjects: Subject[]): number {
+		return allSubjects.filter(
+			(s) => s.id !== subject.id && (s.status === 'regular' || s.status === 'approved')
+		).length;
+	}
 
-	const historiaYAnalisisId = 6;
-	const representacionAvanzadaId = 12;
-
-	function meetsLevelRequirements(level: number, allSubjects: Subject[]): LevelCheck {
-		const byLevel = (lvl: number) => allSubjects.filter((s) => s.year === lvl);
-		const libres = (subs: Subject[]) => subs.filter((s) => s.status === 'normal');
-		const regulars = (subs: Subject[]) => subs.filter((s) => s.status === 'regular');
-		const aproved = (subs: Subject[]) => subs.filter((s) => s.status === 'approved');
-
-		switch (level) {
-			// Nivel I: no restrictions
-			case 1:
-				return { ok: true };
-
-			// Nivel II:
-			// - All first semester subjects approved minus one libre
-			// - Max 2 libres in second semester
-			case 2: {
-				const level1 = byLevel(1);
-				const firstSem = level1.filter((s) => s.semester === 1);
-				const secondSem = level1.filter((s) => s.semester === 2);
-
-				const firstSemOk = aproved(firstSem).length >= firstSem.length - 1;
-				const secondSemLibres = libres(secondSem).length;
-
-				if (!firstSemOk) {
-					return {
-						ok: false,
-						reason: 'Máx. 1 materia libre del 1º semestre y el resto aprobadas (Nivel I)'
-					};
-				}
-				if (secondSemLibres > 2) {
-					return {
-						ok: false,
-						reason: 'Máx. 2 materias libres del 2º semestre (Nivel I)'
-					};
-				}
-
-				return { ok: true };
-			}
-
-			// Nivel III:
-			// - Nivel I: aprobado todo menos 2 regulares (o Historia en libre y otra en regular)
-			// - Nivel II: regularizadas o aprobadas todas menos 3
-			case 3: {
-				const level1 = byLevel(1);
-				const level2 = byLevel(2);
-
-				const historia = level1.find((s) => s.id === historiaYAnalisisId);
-				const otherLevel1 = level1.filter((s) => s.id !== historiaYAnalisisId);
-
-				const historiaLibre = historia?.status === 'normal';
-				const otherLibres = libres(otherLevel1).length;
-				const otherRegulars = regulars(otherLevel1).length;
-
-				const level1Ok =
-					(historiaLibre && otherLibres <= 1 && otherRegulars <= 1) ||
-					(!historiaLibre && otherLibres <= 2);
-
-				if (!level1Ok) {
-					return {
-						ok: false,
-						reason:
-							'Debe aprobar todo el Nivel 1 menos 2 materias (o Historia libre y otra regular)'
-					};
-				}
-
-				const level2Libres = libres(level2).length;
-				if (level2Libres > 3) {
-					return { ok: false, reason: 'Máx. 3 materias libres del Nivel II' };
-				}
-
-				return { ok: true };
-			}
-
-			// Nivel IV:
-			// - Nivel I y II aprobados (excepto Representación Avanzada libre e Historia regular)
-			// - Nivel III: hasta 3 libres
-			case 4: {
-				const level1 = byLevel(1);
-				const level2 = byLevel(2);
-				const level3 = byLevel(3);
-				const historia = level1.find((s) => s.id === historiaYAnalisisId);
-				const historiaLibre = historia?.status === 'normal';
-
-				const all12 = [...level1, ...level2];
-				const others12 = all12.filter(
-					(s) => s.id !== representacionAvanzadaId && s.id !== historiaYAnalisisId
-				);
-
-				const all12Approved = others12.every((s) => s.status === 'approved');
-				const level12Ok = all12Approved && !historiaLibre;
-
-				if (!level12Ok) {
-					return {
-						ok: false,
-						reason:
-							'Debe aprobar todas las materias de los Niveles I y II (excepto Rep. Avanzada libre e Historia regular)'
-					};
-				}
-
-				const level3Libres = libres(level3).length;
-				if (level3Libres > 3) {
-					return { ok: false, reason: 'Puede tener hasta 3 materias libres del Nivel III' };
-				}
-
-				return { ok: true };
-			}
-
-			default:
-				return { ok: false, reason: 'Nivel no reconocido' };
-		}
+	function meetsMinRegularized(subject: Subject, allSubjects: Subject[]): boolean {
+		return !subject.minRegularized || countRegularized(subject, allSubjects) >= subject.minRegularized;
 	}
 
 	function canEnroll(subject: Subject, allSubjects: Subject[]): boolean {
@@ -175,9 +67,11 @@
 	};
 
 	function isDisabled(subject: Subject, allSubjects: Subject[]): DisabledResult {
-		const levelCheck = meetsLevelRequirements(subject.year, allSubjects);
-		if (!levelCheck.ok) {
-			return { disabled: true, reason: levelCheck.reason };
+		if (subject.status !== 'approved' && !meetsMinRegularized(subject, allSubjects)) {
+			return {
+				disabled: true,
+				reason: `Requiere ${subject.minRegularized} materias regularizadas (tenés ${countRegularized(subject, allSubjects)})`
+			};
 		}
 
 		if (subject.status === 'normal' && !canEnroll(subject, allSubjects)) {
@@ -316,29 +210,36 @@
 						onkeydown={(e: KeyboardEvent) => e.stopPropagation()}
 					>
 						<h2 id="modal-title" class="font-bold text-center text-lg mb-2">
-							Condiciones de acceso al Nivel
+							Régimen de Correlatividades
 						</h2>
 						<p class="text-sm mb-2">
-							La comunidad estudiantil de la Licenciatura en Diseño Industrial podrá cursar hasta 6
-							asignaturas en simultáneo del plan 2025 por período lectivo. Además, para acceder al
-							cursado, se deben cumplir las siguientes condiciones dependiendo del semestre, el
-							nivel y el ciclo de la carrera en el que se encuentre:
+							La comunidad estudiantil de la Licenciatura en Diseño Industrial podrá cursar hasta
+							<strong>6 asignaturas en simultáneo</strong> del plan 2025. Para acceder al cursado:
 						</p>
 						<ul class="list-disc pl-5 space-y-1 text-start text-sm">
-							<li><strong>Nivel I:</strong> No hay restricciones.</li>
 							<li>
-								<strong>Nivel II:</strong> Todas las materias del primer semestre aprobadas (menos una
-								libre); máximo 2 libres en el segundo semestre.
+								<strong>Nivel I / Ciclo inicial:</strong> haber cumplido con las condiciones de ingreso
+								a la carrera.
 							</li>
 							<li>
-								<strong>Nivel III:</strong> Aprobadas todas del Nivel 1 menos 2 regulares (o Historia
-								libre y otra regular); Nivel II máximo 3 libres.
+								<strong>Niveles II a IV / Ciclos medio y superior:</strong> no hay condiciones de acceso
+								por nivel, sólo académicas. Se puede cursar toda materia que permita el régimen de
+								correlatividades (Regular o Aprobada).
 							</li>
 							<li>
-								<strong>Nivel IV:</strong> Niveles I y II aprobados (excepto Historia regular y Representación
-								Avanzada libre); hasta 3 libres en Nivel III.
+								<strong>Electivas, Idioma y Práctica Profesional:</strong> requieren 10 asignaturas
+								regularizadas (la Práctica, además, Diseño de Producto Sistémico aprobada).
+							</li>
+							<li>
+								<strong>Proyecto Integrador:</strong> para cursarlo basta con sus correlativas; para
+								aprobarlo hay que tener aprobadas todas las materias de la carrera, excepto la Práctica
+								Profesional.
 							</li>
 						</ul>
+						<p class="text-xs mt-3 text-gray-500">
+							Cláusula transitoria: quienes cursen el Proyecto Integrador en 2026 y 2027 cuentan con 6
+							mesas de examen posteriores a la regularidad para aprobarlo.
+						</p>
 						<div class="mt-4 flex justify-end">
 							<button
 								onclick={() => (modalVisible = false)}
